@@ -1,0 +1,614 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>Dự đoán lương AI/Data</title>-->
+<!--</head>-->
+<!--<body>-->
+<!--    <h2>Nhập thông tin công việc</h2>-->
+
+<!--    <form method="post">-->
+<!--        {% csrf_token %}-->
+
+<!--        <label>Năm làm việc:</label><br>-->
+<!--        <input type="number" name="work_year" value="2024"><br><br>-->
+
+<!--        <label>Chức danh (Job Title):</label><br>-->
+<!--        <input type="text" name="job_title" required placeholder="Ví dụ: Data Scientist"><br><br>-->
+
+<!--        <label>Kinh nghiệm (Experience):</label><br>-->
+<!--        <select name="experience_level">-->
+<!--            <option value="EN">Entry-level (EN)</option>-->
+<!--            <option value="MI">Mid-level (MI)</option>-->
+<!--            <option value="SE">Senior-level (SE)</option>-->
+<!--            <option value="EX">Executive-level (EX)</option>-->
+<!--        </select><br><br>-->
+
+<!--        <label>Loại hình làm việc (Employment):</label><br>-->
+<!--        <select name="employment_type">-->
+<!--            <option value="FT">Full-time (FT)</option>-->
+<!--            <option value="PT">Part-time (PT)</option>-->
+<!--            <option value="CT">Contract (CT)</option>-->
+<!--            <option value="FL">Freelance (FL)</option>-->
+<!--        </select><br><br>-->
+
+<!--        <label>Tỷ lệ làm từ xa (Remote Ratio):</label><br>-->
+<!--        <select name="remote_ratio">-->
+<!--            <option value="0">0% (On-site)</option>-->
+<!--            <option value="50">50% (Hybrid)</option>-->
+<!--            <option value="100">100% (Remote)</option>-->
+<!--        </select><br><br>-->
+
+<!--        <label>Quốc gia công ty (Company Location):</label><br>-->
+<!--        <input type="text" name="company_location" value="US" required><br><br>-->
+
+<!--        <label>Nơi ở nhân viên (Employee Residence):</label><br>-->
+<!--        <input type="text" name="employee_residence" value="US" required><br><br>-->
+
+<!--        <label>Quy mô công ty (Size):</label><br>-->
+<!--        <select name="company_size">-->
+<!--            <option value="S">Nhỏ (S)</option>-->
+<!--            <option value="M">Vừa (M)</option>-->
+<!--            <option value="L">Lớn (L)</option>-->
+<!--        </select><br><br>-->
+
+<!--        <button type="submit">Dự đoán Lương</button>-->
+<!--    </form>-->
+
+<!--    <hr>-->
+
+<!--    {% if salary %}-->
+<!--        <div style="background-color: #d4edda; padding: 10px; border: 1px solid #c3e6cb;">-->
+<!--            <h3>💰 Mức lương dự đoán: ${{ salary }} USD/năm</h3>-->
+<!--        </div>-->
+<!--    {% endif %}-->
+
+<!--</body>-->
+<!--</html>-->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự đoán lương AI/Data - Salary Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.9);
+            font-weight: 300;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .form-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+            color: #2d3748;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #cbd5e0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .submit-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-top: 30px;
+            animation: fadeInUp 0.8s ease, slideIn 0.5s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: scale(0.95);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-banner {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .salary-display {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .salary-title {
+            color: #718096;
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .salary-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+
+        .estimated-tag {
+            color: #48bb78;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 8px;
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(72, 187, 120, 0.1);
+            border-radius: 20px;
+        }
+
+        details {
+            margin-top: 30px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        details:hover {
+            border-color: #cbd5e0;
+        }
+
+        summary {
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #4a5568;
+            list-style: none;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        summary:hover {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: " ▼";
+            float: right;
+            font-size: 0.9rem;
+            transition: transform 0.3s ease;
+        }
+
+        details[open] summary::after {
+            content: " ▲";
+        }
+
+        .details-content {
+            padding: 24px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .error-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 30px;
+            border-left: 4px solid #fc8181;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-box h3 {
+            color: #e53e3e;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-box p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-card {
+                padding: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .salary-value {
+                font-size: 2.5rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px 12px;
+            }
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 Dự đoán Lương AI/Data</h1>
+            <p>Nhập thông tin công việc để nhận dự đoán mức lương chính xác</p>
+        </div>
+
+        <div class="form-card">
+            <h2>
+                <span class="icon">📝</span>
+                Thông tin công việc
+            </h2>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>📅 Năm làm việc</label>
+                        <input type="number" name="work_year" value="2024" min="2020" max="2030">
+                    </div>
+
+                    <div class="form-group">
+                        <label>💼 Chức danh (Job Title)</label>
+                        <input type="text" name="job_title" placeholder="Ví dụ: Data Scientist, ML Engineer" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>⭐ Kinh nghiệm (Experience Level)</label>
+                        <select name="experience_level">
+                            <option value="EN">Entry-level (EN) - Mới vào nghề</option>
+                            <option value="MI">Mid-level (MI) - Trung cấp</option>
+                            <option value="SE">Senior-level (SE) - Cao cấp</option>
+                            <option value="EX">Executive-level (EX) - Điều hành</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📋 Loại hình làm việc</label>
+                        <select name="employment_type">
+                            <option value="FT">Full-time (FT) - Toàn thời gian</option>
+                            <option value="PT">Part-time (PT) - Bán thời gian</option>
+                            <option value="CT">Contract (CT) - Hợp đồng</option>
+                            <option value="FL">Freelance (FL) - Tự do</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏠 Làm từ xa (% Remote)</label>
+                        <select name="remote_ratio">
+                            <option value="0">0% - Làm việc tại văn phòng</option>
+                            <option value="50">50% - Hybrid (Kết hợp)</option>
+                            <option value="100">100% - Remote (Từ xa hoàn toàn)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🌍 Quốc gia đặt công ty</label>
+                        <input type="text" name="company_location" value="US" placeholder="Ví dụ: US, UK, VN" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📍 Quốc gia của nhân viên</label>
+                        <input type="text" name="employee_residence" value="US" placeholder="Ví dụ: US, UK, VN" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏢 Quy mô công ty</label>
+                        <select name="company_size">
+                            <option value="S">Nhỏ (S) </option>
+                            <option value="M">Vừa (M) </option>
+                            <option value="L">Lớn (L) </option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span>🚀 Dự đoán Lương</span>
+                </button>
+            </form>
+        </div>
+
+        {% if success %}
+        <div class="result-box">
+            <div class="success-banner">
+                <span>✅</span>
+                <span>Dự đoán thành công!</span>
+            </div>
+
+            <div class="salary-display">
+                <div class="salary-title">Lương dự đoán (USD/năm)</div>
+                <div class="salary-value">${{ salary }}</div>
+                <div class="estimated-tag">✨ Kết quả dự đoán</div>
+            </div>
+
+            <details>
+                <summary>📊 Chi tiết thông tin đã nhập</summary>
+                <div class="details-content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Năm</th>
+                                <th>Kinh nghiệm</th>
+                                <th>Loại hợp đồng</th>
+                                <th>Chức danh</th>
+                                <th>Làm từ xa</th>
+                                <th>Địa điểm</th>
+                                <th>Quy mô công ty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ input_details.work_year }}</td>
+                                <td>{{ input_details.experience_level }}</td>
+                                <td>{{ input_details.employment_type }}</td>
+                                <td>{{ input_details.job_title }}</td>
+                                <td>{{ input_details.remote_ratio }}%</td>
+                                <td>{{ input_details.company_location }}</td>
+                                <td>{{ input_details.company_size }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-box">
+            <h3>
+                <span>❌</span>
+                <span>Có lỗi xảy ra</span>
+            </h3>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
